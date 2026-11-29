@@ -114,5 +114,7 @@ globals = {
     "FlyoutHasSpell",
     "EssentialCooldownViewer",
     "UtilityCooldownViewer",
-    "UnitIsDead"
+    "UnitIsDead",
+    "Enum",
+    "UnitPower"
 }

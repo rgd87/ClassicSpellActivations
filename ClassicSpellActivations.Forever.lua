@@ -156,7 +156,7 @@ function f:ADDON_LOADED(event, loadedAddon)
 
         -- SavedVariables setup with defaults
         local defaults = {
-            overpowerOnDodge = false
+            overpowerOnDodge = true
         }
 
         ClassicSpellActivationsDB = ClassicSpellActivationsDB or {}
@@ -623,23 +623,27 @@ ns.configs.WARRIOR = function(self)
     local CheckVictoryRush = MakeUsableChecker(BaseVictoryRushSpellID, "VictoryRush", 20)
     local CheckExecute = MakeUsableChecker(BaseExecuteSpellID, "Execute")
 
-
-    self:RegisterEvent("UNIT_COMBAT")
-    self:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
-    self.UNIT_COMBAT = function(self, event, unit, subevent)
+    local lastComboPoints = 0
+    self:RegisterUnitEvent("UNIT_POWER_UPDATE", "player")
+    self:RegisterEvent("PLAYER_TARGET_CHANGED")
+    self.CheckOverpowerOnTarget = function(self)
+        -- local cp = GetComboPoints("player", "target") -- Doesn't work for Overpower counter
+        local cp = UnitPower("player", Enum.PowerType.ComboPoints)
         if db.overpowerOnDodge then
-            if unit == "target" and subevent == "DODGE" then
+            if cp > 0 then
                 f:Activate("Overpower", "Dodge", 5)
+            elseif lastComboPoints > 0 then
+                f:Deactivate("Overpower", "Dodge")
             end
         end
+        lastComboPoints = cp
     end
-    self.UNIT_SPELLCAST_SUCCEEDED = function(self, event, unit, castGUID, spellID, castBarID)
-        if db.overpowerOnDodge then
-            if spellNamesByID[spellID] == "Overpower" then
-                f:Deactivate("Overpower", "Dodge", 5)
-            end
-        end
+    self.UNIT_POWER_UPDATE = function(self, event, unit, powerType)
+        if powerType ~= "COMBO_POINTS" then return end
+        self:CheckOverpowerOnTarget()
     end
+    self.PLAYER_TARGET_CHANGED = self.CheckOverpowerOnTarget
+
 
     self.SPELL_UPDATE_USABLE = function()
         CheckOverpower()
