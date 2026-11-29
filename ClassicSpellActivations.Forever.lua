@@ -623,15 +623,20 @@ ns.configs.WARRIOR = function(self)
     local CheckVictoryRush = MakeUsableChecker(BaseVictoryRushSpellID, "VictoryRush", 20)
     local CheckExecute = MakeUsableChecker(BaseExecuteSpellID, "Execute")
 
-
-    self:RegisterEvent("UNIT_COMBAT")
+    local lastComboPoints = 0
+    self:RegisterUnitEvent("UNIT_POWER_UPDATE", "player")
     self:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
-    self.UNIT_COMBAT = function(self, event, unit, subevent)
-        if db.overpowerOnDodge then
-            if unit == "target" and subevent == "DODGE" then
+    self.UNIT_POWER_UPDATE = function(self, event, unit, powerType)
+        if powerType ~= "COMBO_POINTS" then return end
+        local cp = UnitPower("player", Enum.PowerType.ComboPoints)
+        if cp > 0 then
+            if db.overpowerOnDodge then
                 f:Activate("Overpower", "Dodge", 5)
             end
+        elseif lastComboPoints > 0 then
+            f:Deactivate("Overpower", "Dodge", 5)
         end
+        lastComboPoints = cp
     end
     self.UNIT_SPELLCAST_SUCCEEDED = function(self, event, unit, castGUID, spellID, castBarID)
         if db.overpowerOnDodge then
