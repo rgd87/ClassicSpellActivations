@@ -147,11 +147,10 @@ function f:ADDON_LOADED(event, loadedAddon)
             end
         end
 
-        if ActionButton_UpdateOverlayGlow then
-            hooksecurefunc("ActionButton_UpdateOverlayGlow", function(self)
-                ns.UpdateOverlayGlowLCG(self)
-            end)
-        end
+
+        EventRegistry:RegisterCallback("ActionButton.OnActionChanged", function(owner, actionButton)
+            ns.UpdateOverlayGlowLCG(actionButton)
+        end, self)
 
 
         -- SavedVariables setup with defaults

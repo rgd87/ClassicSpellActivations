@@ -115,6 +115,7 @@ globals = {
     "EssentialCooldownViewer",
     "UtilityCooldownViewer",
     "UnitIsDead",
+    "EventRegistry",
     "Enum",
     "UnitPower"
 }
