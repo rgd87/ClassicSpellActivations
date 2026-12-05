@@ -8,6 +8,7 @@
 ## X-WoWI-ID: 25000
 ## X-Curse-Project-ID: 323802
 
+Libs\LibStub\LibStub.lua
 Libs\LibCustomGlow\LibCustomGlow-1.0.xml
 
 ClassicSpellActivations.Forever.lua

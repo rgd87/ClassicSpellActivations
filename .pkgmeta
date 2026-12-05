@@ -10,4 +10,5 @@ ignore:
     CHANGELOG.md
 
 externals:
+    Libs/LibStub: svn://svn.wowace.com/wow/libstub/mainline/tags/1.0
     Libs/LibCustomGlow: https://github.com/Stanzilla/LibCustomGlow.git
